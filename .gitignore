@@ -1,0 +1,48 @@
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+node_modules
+dist
+dist-ssr
+*.local
+
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# Local verification artifacts
+ui-*.png
+test-export.*
+*.tmp
+src-tauri/target
+
+# Isolated development workspaces
+.worktrees/
+.superpowers/
+
+# Local release artifacts and backups
+backup/
+*_x64-setup.exe
+
+
+# Generated TypeScript build artifacts
+*.tsbuildinfo
+vite.config.js
+vite.config.d.ts
+
+# Local secrets
+.env
+.env.*

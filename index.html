@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="zh-CN" data-accent="violet">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0a0a0a" />
+    <link rel="icon" type="image/png" href="/aico-mark.png" />
+    <title>Aico</title>
+    <script>
+      (() => {
+        try {
+          const current = localStorage.getItem("aico.appearance");
+          const legacy = current ? null : localStorage.getItem("koder.appearance");
+          if (legacy) {
+            localStorage.setItem("aico.appearance", legacy);
+            localStorage.removeItem("koder.appearance");
+          }
+          const cached = JSON.parse(current || legacy || "{}");
+          const theme = ["dark", "light"].includes(cached.theme)
+            ? cached.theme
+            : window.matchMedia("(prefers-color-scheme: dark)").matches
+              ? "dark"
+              : "light";
+          const accent = ["violet", "ocean", "rose", "forest"].includes(cached.accent)
+            ? cached.accent
+            : "violet";
+          document.documentElement.dataset.theme = theme;
+          document.documentElement.dataset.accent = accent;
+          document.documentElement.classList.toggle("dark", theme === "dark");
+        } catch (_) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

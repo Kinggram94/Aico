@@ -1,0 +1,669 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="color-scheme" content="dark" />
+  <title>Aico Remote</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0b0c0e;
+      --panel: #121418;
+      --panel-2: #171a1f;
+      --line: #262a31;
+      --text: #e7e9ee;
+      --muted: #8b919c;
+      --accent: #6ea8ff;
+      --user: #17345c;
+      --danger: #ff6b6b;
+      --ok: #5ad19a;
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      -webkit-font-smoothing: antialiased;
+      overscroll-behavior: none;
+    }
+    button, textarea, input { font: inherit; }
+    button { cursor: pointer; }
+    .hidden { display: none !important; }
+    header {
+      height: 52px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 0 14px;
+      border-bottom: 1px solid var(--line);
+      background: color-mix(in srgb, var(--bg) 88%, transparent);
+      backdrop-filter: blur(12px);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .brand { font-size: 14px; font-weight: 650; letter-spacing: .02em; }
+    .brand span { color: var(--muted); font-weight: 500; margin-left: 6px; font-size: 11px; }
+    .status { margin-left: auto; font-size: 10.5px; color: var(--muted); display: flex; align-items: center; gap: 6px; }
+    .dot { width: 7px; height: 7px; border-radius: 99px; background: var(--muted); }
+    .dot.ok { background: var(--ok); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ok) 18%, transparent); }
+    .dot.err { background: var(--danger); }
+    .icon-btn {
+      border: 1px solid var(--line);
+      background: var(--panel);
+      color: var(--text);
+      border-radius: 8px;
+      height: 30px;
+      min-width: 30px;
+      padding: 0 8px;
+      font-size: 12px;
+    }
+    .pair {
+      min-height: calc(100dvh - 52px);
+      display: grid;
+      place-items: center;
+      padding: 24px;
+    }
+    .pair-card {
+      width: min(420px, 100%);
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 24px;
+    }
+    .pair-card h1 { margin: 0 0 8px; font-size: 19px; }
+    .pair-card p { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.7; }
+    .pair-card input {
+      width: 100%;
+      margin-top: 16px;
+      height: 42px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: var(--panel-2);
+      color: var(--text);
+      padding: 0 12px;
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-size: 12px;
+      outline: none;
+    }
+    .pair-card input:focus { border-color: color-mix(in srgb, var(--accent) 55%, var(--line)); }
+    .primary {
+      width: 100%;
+      margin-top: 12px;
+      height: 42px;
+      border: 0;
+      border-radius: 10px;
+      background: var(--accent);
+      color: #07101d;
+      font-weight: 650;
+      font-size: 13px;
+    }
+    .primary:disabled { opacity: .55; }
+    .pair-error { margin-top: 10px; color: var(--danger); font-size: 11.5px; min-height: 16px; }
+    .app { display: flex; flex-direction: column; height: calc(100dvh - 52px); }
+    .sidebar {
+      height: 34dvh;
+      min-height: 120px;
+      border-bottom: 1px solid var(--line);
+      background: var(--panel);
+      display: flex;
+      flex-direction: column;
+    }
+    .side-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px 6px;
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .conversations { flex: 1; overflow: auto; padding: 0 8px 10px; }
+    .conversation {
+      width: 100%;
+      text-align: left;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text);
+      border-radius: 10px;
+      padding: 9px 10px;
+      margin-top: 5px;
+    }
+    .conversation:hover { background: var(--panel-2); }
+    .conversation.active { background: var(--panel-2); border-color: var(--line); }
+    .conversation .title { display: block; font-size: 12px; font-weight: 550; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .conversation .preview { display: block; margin-top: 3px; font-size: 10px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .chat { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+    .messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px 12px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .msg {
+      max-width: min(680px, 92%);
+      border: 1px solid var(--line);
+      background: var(--panel);
+      border-radius: 14px;
+      padding: 10px 12px;
+      align-self: flex-start;
+    }
+    .msg.user { align-self: flex-end; background: var(--user); border-color: #234a7d; }
+    .msg .role { font-size: 9.5px; color: var(--muted); margin-bottom: 5px; letter-spacing: .03em; }
+    .msg.user .role { color: #9fc3ff; }
+    .msg .content { font-size: 13px; line-height: 1.65; white-space: pre-wrap; word-break: break-word; }
+    .msg .status { margin-top: 6px; font-size: 10px; color: var(--muted); white-space: pre-wrap; }
+    .msg .attachments { display: grid; gap: 8px; margin-top: 9px; }
+    .msg .attachments img {
+      width: 100%;
+      max-height: 58dvh;
+      object-fit: contain;
+      border-radius: 10px;
+      background: #050608;
+    }
+    .composer {
+      display: flex;
+      gap: 8px;
+      align-items: flex-end;
+      padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+      border-top: 1px solid var(--line);
+      background: var(--bg);
+    }
+    .composer textarea {
+      flex: 1;
+      min-height: 40px;
+      max-height: 28dvh;
+      resize: none;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: var(--panel);
+      color: var(--text);
+      padding: 10px 12px;
+      font-size: 13px;
+      line-height: 1.5;
+      outline: none;
+    }
+    .composer textarea:focus { border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); }
+    .composer button {
+      height: 40px;
+      padding: 0 15px;
+      border: 0;
+      border-radius: 12px;
+      background: var(--accent);
+      color: #07101d;
+      font-weight: 650;
+      font-size: 12px;
+    }
+    .composer button:disabled { opacity: .5; }
+    .approval {
+      margin-top: 9px;
+      border: 1px solid #6b5420;
+      background: #211a0c;
+      border-radius: 10px;
+      padding: 9px 10px;
+      font-size: 11px;
+      color: #ffd479;
+    }
+    .approval .actions { display: flex; gap: 8px; margin-top: 8px; }
+    .approval button {
+      flex: 1;
+      height: 32px;
+      border-radius: 8px;
+      border: 1px solid #6b5420;
+      background: #2c2412;
+      color: #ffd479;
+      font-size: 11px;
+    }
+    .approval button.allow { background: #ffd479; color: #241a04; border-color: #ffd479; font-weight: 650; }
+    @media (min-width: 760px) {
+      .app { flex-direction: row; }
+      .sidebar { width: 280px; height: auto; border-bottom: 0; border-right: 1px solid var(--line); }
+      .messages { padding: 18px 22px 28px; }
+      .composer { padding: 12px 18px calc(12px + env(safe-area-inset-bottom)); }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">Aico <span>Remote</span></div>
+    <div class="status"><span class="dot" id="dot"></span><span id="statusText">未连接</span></div>
+    <button class="icon-btn" id="forgetBtn" title="清除本机配对">退出</button>
+  </header>
+
+  <section class="pair" id="pair">
+    <div class="pair-card">
+      <h1>配对这台电脑</h1>
+      <p>在 Aico 桌面端打开「设置 → 连接器 → 远程访问」，复制访问令牌或直接打开配对链接。</p>
+      <input id="tokenInput" autocomplete="off" spellcheck="false" placeholder="访问令牌 / 配对链接" />
+      <button class="primary" id="pairBtn">连接</button>
+      <div class="pair-error" id="pairError"></div>
+    </div>
+  </section>
+
+  <main class="app hidden" id="app">
+    <aside class="sidebar">
+      <div class="side-head"><span>会话</span><button class="icon-btn" id="newConversation">＋ 新对话</button></div>
+      <div class="conversations" id="conversations"></div>
+    </aside>
+    <section class="chat">
+      <div class="messages" id="messages"></div>
+      <form class="composer" id="composer">
+        <textarea id="input" rows="1" placeholder="继续创作，或描述你想生成的画面…"></textarea>
+        <button type="submit" id="sendBtn">发送</button>
+      </form>
+    </section>
+  </main>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const state = {
+      session: localStorage.getItem("aico.remote.session") || "",
+      token: localStorage.getItem("aico.remote.token") || "",
+      currentId: null,
+      live: null,
+      sending: false,
+    };
+
+    function setStatus(text, tone) {
+      $("statusText").textContent = text;
+      const dot = $("dot");
+      dot.className = "dot" + (tone ? " " + tone : "");
+    }
+
+    function showPair(message) {
+      $("pair").classList.remove("hidden");
+      $("app").classList.add("hidden");
+      $("pairError").textContent = message || "";
+      setStatus("未配对", "err");
+    }
+
+    function showApp() {
+      $("pair").classList.add("hidden");
+      $("app").classList.remove("hidden");
+      setStatus("已连接", "ok");
+    }
+
+    function authHeaders() {
+      return state.session ? { Authorization: "Bearer " + state.session } : {};
+    }
+
+    async function api(path, options = {}) {
+      const { retried, ...init } = options;
+      const headers = { ...authHeaders(), ...(init.headers || {}) };
+      if (init.body) headers["Content-Type"] = "application/json";
+      const response = await fetch(path, { ...init, headers });
+      if (response.status === 401 && path !== "/api/pair") {
+        if (state.token && !retried) {
+          try {
+            const repaired = await fetch("/api/pair", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ token: state.token }),
+            });
+            if (repaired.ok) {
+              const data = await repaired.json();
+              state.session = data.session;
+              localStorage.setItem("aico.remote.session", data.session);
+              return api(path, { ...init, retried: true });
+            }
+          } catch (_) {}
+        }
+        localStorage.removeItem("aico.remote.session");
+        state.session = "";
+        showPair("配对已失效，请重新输入访问令牌。");
+        throw new Error("未配对");
+      }
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.error || "HTTP " + response.status);
+      return data;
+    }
+
+    async function pair(raw) {
+      const value = (raw || "").trim();
+      if (!value) return;
+      let token = value;
+      try {
+        const url = new URL(value);
+        token = url.searchParams.get("token") || value;
+      } catch (_) {}
+      $("pairBtn").disabled = true;
+      $("pairError").textContent = "";
+      try {
+        const data = await api("/api/pair", {
+          method: "POST",
+          body: JSON.stringify({ token }),
+        });
+        state.session = data.session;
+        state.token = token;
+        localStorage.setItem("aico.remote.session", data.session);
+        localStorage.setItem("aico.remote.token", token);
+        history.replaceState({}, "", location.pathname);
+        showApp();
+        await loadConversations();
+      } catch (error) {
+        showPair(error.message || "配对失败");
+      } finally {
+        $("pairBtn").disabled = false;
+      }
+    }
+
+    async function loadConversations() {
+      const list = await api("/api/conversations");
+      const box = $("conversations");
+      box.textContent = "";
+      if (!list.length) {
+        const empty = document.createElement("div");
+        empty.className = "preview";
+        empty.style.padding = "10px";
+        empty.textContent = "还没有会话，点右上角新建。";
+        box.appendChild(empty);
+        return;
+      }
+      for (const conversation of list) {
+        const button = document.createElement("button");
+        button.className = "conversation" + (conversation.id === state.currentId ? " active" : "");
+        const title = document.createElement("span");
+        title.className = "title";
+        title.textContent = conversation.title || "新对话";
+        const preview = document.createElement("span");
+        preview.className = "preview";
+        preview.textContent = conversation.lastMessage || "等待第一条消息";
+        button.append(title, preview);
+        button.onclick = () => void openConversation(conversation.id);
+        box.appendChild(button);
+      }
+    }
+
+    async function openConversation(id) {
+      state.currentId = id;
+      state.live = null;
+      await loadConversations();
+      const messages = await api(`/api/conversations/${encodeURIComponent(id)}/messages`);
+      renderMessages(messages);
+    }
+
+    function renderMessages(messages) {
+      const box = $("messages");
+      box.textContent = "";
+      for (const message of messages) {
+        if (message.role !== "user" && message.role !== "assistant") continue;
+        box.appendChild(messageElement(message));
+      }
+      scrollToBottom();
+    }
+
+    function attachmentList(message) {
+      return (message.metadata && message.metadata.attachments) || [];
+    }
+
+    function messageElement(message) {
+      const root = document.createElement("div");
+      root.className = "msg " + (message.role === "user" ? "user" : "assistant");
+      const role = document.createElement("div");
+      role.className = "role";
+      role.textContent = message.role === "user" ? "你" : "Aico";
+      const content = document.createElement("div");
+      content.className = "content";
+      content.textContent = message.content || (message.role === "assistant" ? "（正在处理…）" : "");
+      root.append(role, content);
+      renderAttachments(root, attachmentList(message));
+      return root;
+    }
+
+    function attachmentUrl(id) {
+      return `/api/attachments/${encodeURIComponent(id)}?session=${encodeURIComponent(state.session)}`;
+    }
+
+    function renderAttachments(root, attachments) {
+      const images = (attachments || []).filter((item) => item && item.kind === "image");
+      if (!images.length) return;
+      let box = root.querySelector(".attachments");
+      if (!box) {
+        box = document.createElement("div");
+        box.className = "attachments";
+        root.appendChild(box);
+      }
+      for (const item of images) {
+        if ([...box.querySelectorAll("img")].some((img) => img.dataset.id === item.id)) continue;
+        const image = document.createElement("img");
+        image.dataset.id = item.id;
+        image.loading = "lazy";
+        image.alt = item.name || "生成结果";
+        image.src = attachmentUrl(item.id);
+        box.appendChild(image);
+      }
+    }
+
+    function addLiveBubble() {
+      const root = document.createElement("div");
+      root.className = "msg assistant";
+      const role = document.createElement("div");
+      role.className = "role";
+      role.textContent = "Aico";
+      const content = document.createElement("div");
+      content.className = "content";
+      const status = document.createElement("div");
+      status.className = "status";
+      root.append(role, content, status);
+      $("messages").appendChild(root);
+      scrollToBottom();
+      return { root, content, status };
+    }
+
+    function scrollToBottom() {
+      const box = $("messages");
+      box.scrollTop = box.scrollHeight;
+    }
+
+    async function send() {
+      if (state.sending) return;
+      const input = $("input");
+      const text = input.value.trim();
+      if (!text || !state.currentId) return;
+      state.sending = true;
+      $("sendBtn").disabled = true;
+      try {
+        input.value = "";
+        input.style.height = "auto";
+        const result = await api(`/api/conversations/${encodeURIComponent(state.currentId)}/messages`, {
+          method: "POST",
+          body: JSON.stringify({ content: text }),
+        });
+        const live = addLiveBubble();
+        state.live = live;
+        live.status.textContent = "正在理解需求…";
+        await pollRun(result.runId);
+      } catch (error) {
+        if (state.live) state.live.status.textContent = "失败：" + error.message;
+      } finally {
+        state.sending = false;
+        $("sendBtn").disabled = false;
+      }
+    }
+
+    async function pollRun(runId) {
+      let since = 0;
+      let finished = false;
+      while (!finished) {
+        const data = await api(`/api/runs/${encodeURIComponent(runId)}/events?since=${since}`);
+        since = data.next || since;
+        for (const event of data.events || []) {
+          handleEvent(event);
+        }
+        finished = Boolean(data.finished);
+        if (!finished) await new Promise((resolve) => setTimeout(resolve, 700));
+      }
+      if (state.currentId) {
+        const messages = await api(`/api/conversations/${encodeURIComponent(state.currentId)}/messages`);
+        renderMessages(messages);
+        state.live = null;
+      }
+      await loadConversations();
+    }
+
+    function handleEvent(event) {
+      const live = state.live;
+      if (!live) return;
+      switch (event.type) {
+        case "status":
+          live.status.textContent = event.message || "";
+          break;
+        case "delta":
+          live.content.textContent += event.content || "";
+          scrollToBottom();
+          break;
+        case "toolStarted":
+          live.status.textContent = [event.label, event.detail].filter(Boolean).join(" · ");
+          break;
+        case "toolFinished":
+          live.status.textContent = event.ok ? "工具完成，继续处理…" : "工具失败，正在调整…";
+          break;
+        case "artifact":
+          renderAttachments(live.root, event.attachments || []);
+          scrollToBottom();
+          break;
+        case "generation":
+          live.status.textContent = generationText(event);
+          break;
+        case "approvalRequested":
+          showApproval(live, event);
+          break;
+        case "approvalResolved": {
+          const card = live.root.querySelector(".approval");
+          if (card) card.remove();
+          live.status.textContent = event.approved ? "已允许，继续执行…" : "已拒绝该操作";
+          break;
+        }
+        case "error":
+          live.status.textContent = "失败：" + (event.message || "未知错误");
+          break;
+        case "cancelled":
+          live.status.textContent = "已停止";
+          break;
+        case "done":
+          live.status.textContent = "完成";
+          break;
+        default:
+          break;
+      }
+    }
+
+    function generationText(event) {
+      const phase = { queued: "已入队", running: "正在生成", done: "生成完成", error: "生成失败", cancelled: "已停止" }[event.phase] || event.phase || "";
+      const seconds = event.elapsedMs ? Math.round(event.elapsedMs / 1000) + "s" : "";
+      return [phase, seconds].filter(Boolean).join(" · ");
+    }
+
+    function showApproval(live, event) {
+      const card = document.createElement("div");
+      card.className = "approval";
+      const text = document.createElement("div");
+      text.textContent = "需要确认：" + (event.detail || event.tool || "执行操作");
+      const actions = document.createElement("div");
+      actions.className = "actions";
+      const deny = document.createElement("button");
+      deny.textContent = "拒绝";
+      const allow = document.createElement("button");
+      allow.className = "allow";
+      allow.textContent = "允许";
+      const respond = async (approved) => {
+        deny.disabled = true;
+        allow.disabled = true;
+        try {
+          await api(`/api/approvals/${encodeURIComponent(event.id)}`, {
+            method: "POST",
+            body: JSON.stringify({ approved }),
+          });
+          card.remove();
+          live.status.textContent = approved ? "已允许，继续执行…" : "已拒绝该操作";
+        } catch (error) {
+          live.status.textContent = "确认失败：" + error.message;
+        }
+      };
+      deny.onclick = () => void respond(false);
+      allow.onclick = () => void respond(true);
+      actions.append(deny, allow);
+      card.append(text, actions);
+      live.root.appendChild(card);
+      scrollToBottom();
+    }
+
+    async function newConversation() {
+      try {
+        const conversation = await api("/api/conversations", { method: "POST" });
+        await loadConversations();
+        await openConversation(conversation.id);
+        $("input").focus();
+      } catch (error) {
+        setStatus("新建失败：" + error.message, "err");
+      }
+    }
+
+    async function checkStatus() {
+      try {
+        await api("/api/status");
+        setStatus("已连接", "ok");
+      } catch (_) {
+        setStatus("连接中断", "err");
+      }
+    }
+
+    $("pairBtn").onclick = () => void pair($("tokenInput").value);
+    $("tokenInput").addEventListener("keydown", (event) => {
+      if (event.key === "Enter") void pair($("tokenInput").value);
+    });
+    $("newConversation").onclick = () => void newConversation();
+    $("composer").addEventListener("submit", (event) => {
+      event.preventDefault();
+      void send();
+    });
+    $("input").addEventListener("keydown", (event) => {
+      if (event.key === "Enter" && !event.shiftKey && !event.isComposing) {
+        event.preventDefault();
+        void send();
+      }
+    });
+    $("input").addEventListener("input", () => {
+      const input = $("input");
+      input.style.height = "auto";
+      input.style.height = Math.min(input.scrollHeight, window.innerHeight * 0.28) + "px";
+    });
+    $("forgetBtn").onclick = () => {
+      localStorage.removeItem("aico.remote.session");
+      localStorage.removeItem("aico.remote.token");
+      state.session = "";
+      state.token = "";
+      state.currentId = null;
+      showPair("已清除本机配对。");
+    };
+
+    (async function boot() {
+      const token = new URL(location.href).searchParams.get("token");
+      if (token) {
+        await pair(token);
+        return;
+      }
+      if (!state.session) {
+        showPair();
+        return;
+      }
+      showApp();
+      try {
+        await loadConversations();
+      } catch (error) {
+        showPair(error.message || "");
+      }
+    })();
+
+    setInterval(() => {
+      if (state.session && !$("app").classList.contains("hidden")) {
+        void checkStatus();
+      }
+    }, 5000);
+  </script>
+</body>
+</html>

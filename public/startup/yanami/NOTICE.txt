@@ -1,0 +1,18 @@
+Aico startup animation
+======================
+
+Animation code and styles adapted from:
+https://github.com/yanami-sec/codex-startup-animation-windows
+
+The upstream repository does not grant a standard open-source license for the
+animation code or third-party assets. This local Aico build uses it at the
+user's request for personal use. The Aico wallpaper, avatar crop and brand text
+are local Aico assets. Do not redistribute the upstream animation as if it were
+MIT-licensed.
+
+Customization reference and 12s sequence request:
+https://github.com/panding999/codex-startup-animation
+
+That repository also does not provide a standard open-source license. The
+settings UI is a native Aico implementation; the animation engine is the
+same yanami-derived sequence.

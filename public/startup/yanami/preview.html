@@ -1,0 +1,352 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aico 启动动画预览</title>
+<style>
+    .sp-stage {
+      position: fixed;
+      inset: 0;
+      overflow: hidden;
+      background: #08060d;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif;
+      color: #1d2025;
+    }
+    .sp-home {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      background:
+        radial-gradient(circle at 20% 18%, rgba(255,255,255,.8), transparent 30%),
+        radial-gradient(circle at 78% 70%, rgba(255,214,206,.55), transparent 36%),
+        linear-gradient(132deg, #d7e7ec 0%, #b7d2d8 44%, #ecd9d2 100%);
+    }
+    .sp-home::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(255,255,255,.18), transparent 45%, rgba(28,32,40,.12));
+      pointer-events: none;
+    }
+    .sp-sidebar {
+      position: relative;
+      z-index: 2;
+      width: 218px;
+      flex: 0 0 218px;
+      padding: 18px 12px;
+      background: rgba(255,255,255,.56);
+      border-right: 1px solid rgba(32,38,46,.07);
+      backdrop-filter: blur(24px);
+    }
+    .sp-logo {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 0 8px 18px;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: .04em;
+    }
+    .sp-logo i {
+      width: 22px;
+      height: 22px;
+      border-radius: 8px;
+      background: #1d2025;
+      box-shadow: inset 0 0 0 5px #fff;
+    }
+    .sp-nav {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .sp-nav span {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      height: 32px;
+      padding: 0 9px;
+      border-radius: 7px;
+      color: rgba(29,32,37,.72);
+      font-size: 12px;
+    }
+    .sp-nav span::before {
+      content: "";
+      width: 12px;
+      height: 12px;
+      border: 1.4px solid rgba(29,32,37,.45);
+      border-radius: 4px;
+    }
+    .sp-nav span.on {
+      background: rgba(255,255,255,.72);
+      color: #1d2025;
+      font-weight: 600;
+      box-shadow: 0 1px 2px rgba(20,30,40,.06);
+    }
+    .sp-nav .sp-gap {
+      height: 14px;
+      color: rgba(29,32,37,.38);
+      font-size: 9px;
+    }
+    .sp-nav .sp-gap::before { display: none; }
+    .sp-main {
+      position: relative;
+      z-index: 2;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+    .sp-top {
+      height: 46px;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+      padding: 0 18px;
+    }
+    .sp-top i {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: rgba(29,32,37,.22);
+    }
+    .sp-center {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 0 42px 70px;
+      text-align: center;
+    }
+    .sp-mark {
+      width: 48px;
+      height: 48px;
+      display: grid;
+      place-items: center;
+      border-radius: 15px;
+      background: rgba(255,255,255,.7);
+      border: 1px solid rgba(255,255,255,.8);
+      box-shadow: 0 12px 30px rgba(40,50,60,.1);
+      font-family: "Songti SC", serif;
+      font-size: 24px;
+      font-weight: 700;
+    }
+    .sp-center h1 {
+      margin: 18px 0 7px;
+      font-family: "Songti SC", "STSong", serif;
+      font-size: clamp(24px, 3.2vw, 36px);
+      font-weight: 500;
+      letter-spacing: .08em;
+    }
+    .sp-center p {
+      margin: 0 0 22px;
+      color: rgba(29,32,37,.56);
+      font-size: 11px;
+      letter-spacing: .08em;
+    }
+    .sp-composer {
+      width: min(620px, 82%);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 13px 14px 13px 17px;
+      border-radius: 18px;
+      background: rgba(255,255,255,.74);
+      border: 1px solid rgba(255,255,255,.9);
+      box-shadow: 0 18px 50px rgba(40,50,60,.12);
+      color: rgba(29,32,37,.45);
+      font-size: 12px;
+      text-align: left;
+    }
+    .sp-composer span { flex: 1; }
+    .sp-composer b {
+      width: 28px;
+      height: 28px;
+      display: grid;
+      place-items: center;
+      border-radius: 9px;
+      background: #1d2025;
+      color: #fff;
+      font-size: 14px;
+      font-weight: 400;
+    }
+    .sp-chips {
+      display: flex;
+      gap: 7px;
+      margin-top: 12px;
+      color: rgba(29,32,37,.5);
+      font-size: 10px;
+    }
+    .sp-chips span {
+      padding: 6px 10px;
+      border-radius: 99px;
+      background: rgba(255,255,255,.42);
+      border: 1px solid rgba(255,255,255,.6);
+    }
+    .sp-veil {
+      position: absolute;
+      inset: 0;
+      z-index: 5;
+      background: radial-gradient(circle at 50% 46%, #181019 0%, #0a070d 48%, #050406 100%);
+      opacity: 1;
+      pointer-events: none;
+      will-change: opacity;
+    }
+    .sp-canvas {
+      position: absolute;
+      inset: 0;
+      z-index: 6;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      opacity: 1;
+      transition: opacity 220ms ease;
+      will-change: opacity;
+    }
+    .sp-caption {
+      position: absolute;
+      z-index: 8;
+      left: 50%;
+      bottom: 22px;
+      transform: translateX(-50%);
+      padding: 6px 12px;
+      border-radius: 99px;
+      background: rgba(8,6,13,.4);
+      color: rgba(255,255,255,.7);
+      font-size: 10px;
+      letter-spacing: .12em;
+      backdrop-filter: blur(12px);
+    }
+    .sp-replay {
+      position: absolute;
+      z-index: 9;
+      right: 18px;
+      bottom: 18px;
+      height: 30px;
+      padding: 0 12px;
+      border-radius: 9px;
+      border: 1px solid rgba(255,255,255,.28);
+      background: rgba(8,6,13,.4);
+      color: rgba(255,255,255,.78);
+      font: inherit;
+      font-size: 10px;
+      cursor: pointer;
+      backdrop-filter: blur(12px);
+    }
+    @media (max-width: 700px) {
+      .sp-sidebar { display: none; }
+      .sp-center { padding: 0 20px 70px; }
+    }
+  
+    .sp-anim-frame {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      width: 100%;
+      height: 100%;
+      border: 0;
+      background: #08060d;
+      opacity: 1;
+      transition: opacity 420ms ease;
+    }
+    .sp-anim-frame.out { opacity: 0; pointer-events: none; }
+    .sp-badge {
+      position: fixed;
+      z-index: 12;
+      left: 50%;
+      bottom: 22px;
+      transform: translateX(-50%);
+      padding: 6px 12px;
+      border-radius: 99px;
+      background: rgba(8,6,13,.42);
+      color: rgba(255,255,255,.72);
+      font-size: 10px;
+      letter-spacing: .1em;
+      backdrop-filter: blur(12px);
+      pointer-events: none;
+    }
+    .sp-replay2 {
+      position: fixed;
+      z-index: 13;
+      right: 18px;
+      bottom: 18px;
+      height: 30px;
+      padding: 0 12px;
+      border-radius: 9px;
+      border: 1px solid rgba(255,255,255,.28);
+      background: rgba(8,6,13,.4);
+      color: rgba(255,255,255,.78);
+      font: inherit;
+      font-size: 10px;
+      cursor: pointer;
+      backdrop-filter: blur(12px);
+    }
+</style>
+</head>
+<body>
+  <div class="sp-stage">
+    <div class="sp-home">
+      <aside class="sp-sidebar">
+        <div class="sp-logo"><i></i> Aico</div>
+        <nav class="sp-nav">
+          <span class="on">新对话</span>
+          <span>搜索</span>
+          <span>模型</span>
+          <span>插件</span>
+          <span>Agent</span>
+          <span>技能</span>
+          <span>画布</span>
+          <span class="sp-gap">工作区</span>
+          <span>项目</span>
+          <span>资产</span>
+          <span>图库</span>
+        </nav>
+      </aside>
+      <main class="sp-main">
+        <div class="sp-top"><i></i><i></i><i></i></div>
+        <div class="sp-center">
+          <div class="sp-mark">A</div>
+          <h1>今天想做点什么？</h1>
+          <p>把想法变成画面，或者从一句话开始</p>
+          <div class="sp-composer">
+            <span>描述你的画面、角色或故事…</span>
+            <b>↑</b>
+          </div>
+          <div class="sp-chips"><span>生成一张图</span><span>写一段提示词</span><span>继续上次创作</span></div>
+        </div>
+      </main>
+    </div>
+    
+    <iframe class="sp-anim-frame" id="anim" src="index.html?embedded=1&intro=1"></iframe>
+    <div class="sp-badge">原版身份段 · 直接渐现首页</div>
+    <button class="sp-replay2" id="replay" type="button">重播</button>
+  </div>
+  <script>
+    (() => {
+      const frame = document.getElementById('anim');
+      const replay = document.getElementById('replay');
+      let timer = 0;
+      let run = 0;
+      function start() {
+        window.clearTimeout(timer);
+        frame.classList.remove('out');
+        run += 1;
+        frame.src = 'index.html?embedded=1&intro=1&run=' + run;
+      }
+      window.addEventListener('message', (event) => {
+        if (event.source !== frame.contentWindow) return;
+        const data = event.data || {};
+        if (data.type !== 'aemeath-boot') return;
+        if (data.action !== 'complete' && data.action !== 'assetError') return;
+        frame.classList.add('out');
+        window.clearTimeout(timer);
+        timer = window.setTimeout(start, 1500);
+      });
+      replay.addEventListener('click', start);
+      start();
+    })();
+  </script>
+</body>
+</html>
